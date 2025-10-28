@@ -1,0 +1,18 @@
+{
+  "name": "numerologist-mobile",
+  "private": true,
+  "version": "0.0.1",
+  "description": "React Native client for Numerologist voice bot.",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo run:android",
+    "ios": "expo run:ios"
+  },
+  "dependencies": {
+    "@pipecat-ai/client-js": "^0.3.2",
+    "@pipecat-ai/react-native-daily-transport": "^0.3.2",
+    "@daily-co/react-native-webrtc": "^0.11.1",
+    "react": "^18.3.1",
+    "react-native": "0.79.0"
+  }
+}

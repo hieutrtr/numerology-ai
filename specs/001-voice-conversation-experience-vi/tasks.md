@@ -44,13 +44,13 @@ description: "Task list for Voice Conversation Experience (Vietnamese-First)"
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T005 Generate initial SQLModel migration for core tables in `apps/voice-api/migrations/0001_core_tables.py`
-- [ ] T006 Define ORM models for users, sessions, personas in `apps/voice-api/app/models/__init__.py`
-- [ ] T007 Configure database session + PgBouncer support in `apps/voice-api/app/deps/database.py`
-- [ ] T008 Configure Redis connection helpers in `apps/voice-api/app/deps/redis.py`
-- [ ] T009 Implement Google OAuth client wrapper in `apps/voice-api/app/services/google_oauth.py`
-- [ ] T010 Create FastAPI router scaffolding in `apps/voice-api/app/api/__init__.py`
-- [ ] T011 Install Pipecat + Daily dependencies in `apps/mobile/package.json`
+- [X] T005 Generate initial SQLModel migration for core tables in `apps/voice-api/migrations/0001_core_tables.py`
+- [X] T006 Define ORM models for users, sessions, personas in `apps/voice-api/app/models/__init__.py`
+- [X] T007 Configure database session + PgBouncer support in `apps/voice-api/app/deps/database.py`
+- [X] T008 Configure Redis connection helpers in `apps/voice-api/app/deps/redis.py`
+- [X] T009 Implement Google OAuth client wrapper in `apps/voice-api/app/services/google_oauth.py`
+- [X] T010 Create FastAPI router scaffolding in `apps/voice-api/app/api/__init__.py`
+- [X] T011 Install Pipecat + Daily dependencies in `apps/mobile/package.json`
 
 **Checkpoint**: Foundation ready - user story implementation can now begin in parallel
 
