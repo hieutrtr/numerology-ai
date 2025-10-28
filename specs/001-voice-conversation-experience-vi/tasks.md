@@ -31,10 +31,10 @@ description: "Task list for Voice Conversation Experience (Vietnamese-First)"
 
 **Purpose**: Project initialization and baseline tooling
 
-- [ ] T001 Pin Nx version ≥21.6.1 and update workspace tags in `package.json`
-- [ ] T002 Author Docker services for PostgreSQL/Redis in `docker-compose.dev.yml`
-- [ ] T003 Create Google/Daily/AssemblyAI/ElevenLabs placeholders in `apps/voice-api/.env.example`
-- [ ] T004 Create Pipecat/Daily env sample for React Native in `apps/mobile/.env.example`
+- [X] T001 Pin Nx version ≥21.6.1 and update workspace tags in `package.json`
+- [X] T002 Author Docker services for PostgreSQL/Redis in `docker-compose.dev.yml`
+- [X] T003 Create Google/Daily/AssemblyAI/ElevenLabs placeholders in `apps/voice-api/.env.example`
+- [X] T004 Create Pipecat/Daily env sample for React Native in `apps/mobile/.env.example`
 
 ---
 

@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+dist/
+build/
+
+# VCS
+.git
+.gitignore
+
+# Environment files
+.env*
+secrets/
+
+# Python caches
+__pycache__/
+*.pyc
+
+# Nx/Expo artifacts
+.nx/
+.expo/
+
+# Misc
+.DS_Store
+Thumbs.db

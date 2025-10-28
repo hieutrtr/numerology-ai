@@ -1,1 +1,43 @@
 .codex
+# Node / TypeScript
+node_modules/
+dist/
+build/
+coverage/
+*.log
+
+# Environment files (allow tracked templates)
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# Tooling
+.nx/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+
+# Docker
+Dockerfile.local
+*.tar
+
+# Expo/React Native
+.expo/
+ios/Pods/
+android/.gradle/
+android/app/build/
+
+# Redis/Postgres data (local)
+data/
