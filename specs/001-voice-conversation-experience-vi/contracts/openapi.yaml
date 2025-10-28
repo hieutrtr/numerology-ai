@@ -1,0 +1,475 @@
+openapi: 3.1.0
+info:
+  title: Numerologist Voice Platform API
+  version: 0.1.0
+  description: |
+    APIs for orchestrating Vietnamese-first voice sessions between authenticated users and the AI numerology mentor.
+    REST endpoints provision Daily.co transport credentials, manage personas, retrieve summaries, and expose observability hooks.
+servers:
+  - url: https://api.numerologist.local
+    description: Local development (Docker Compose)
+  - url: https://api.staging.numerologist.app
+    description: Staging
+  - url: https://api.numerologist.app
+    description: Production
+tags:
+  - name: Auth
+  - name: Sessions
+  - name: Personas
+  - name: Insights
+  - name: Observability
+paths:
+  /api/v1/auth/providers:
+    get:
+      tags: [Auth]
+      summary: List supported Social OAuth providers
+      operationId: listProviders
+      responses:
+        "200":
+          description: Available providers
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthProviderList'
+  /api/v1/auth/oauth/callback:
+    post:
+      tags: [Auth]
+      summary: Exchange OAuth authorization code for session token
+      operationId: oauthCallback
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OAuthCallbackRequest'
+      responses:
+        "200":
+          description: Authenticated session token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthSession'
+        "400":
+          description: Invalid code or provider
+        "401":
+          description: OAuth verification failed
+  /api/v1/personas:
+    get:
+      tags: [Personas]
+      summary: Retrieve available voice personas
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Persona catalog
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersonaList'
+  /api/v1/sessions:
+    post:
+      tags: [Sessions]
+      summary: Create a new voice conversation session
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateSessionRequest'
+      responses:
+        "201":
+          description: Session created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        "409":
+          description: Active session already exists for this user
+  /api/v1/sessions/{sessionId}:
+    parameters:
+      - $ref: '#/components/parameters/SessionId'
+    get:
+      tags: [Sessions]
+      summary: Fetch session metadata
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Session details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        "404":
+          description: Session not found
+    patch:
+      tags: [Sessions]
+      summary: Update active persona or settings mid-session
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateSessionRequest'
+      responses:
+        "200":
+          description: Updated session state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        "409":
+          description: Persona switch blocked due to cooldown
+  /api/v1/sessions/{sessionId}/turns:
+    parameters:
+      - $ref: '#/components/parameters/SessionId'
+    get:
+      tags: [Sessions]
+      summary: Retrieve persisted conversation turns
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Turn history (most recent first)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TurnList'
+        "404":
+          description: Session not found or expired
+  /api/v1/sessions/{sessionId}/summary:
+    parameters:
+      - $ref: '#/components/parameters/SessionId'
+    get:
+      tags: [Insights]
+      summary: Fetch generated session summary (within 30-day retention)
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Summary payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionSummary'
+        "404":
+          description: Summary not available (expired or session incomplete)
+  /api/v1/sessions/{sessionId}/insights:
+    parameters:
+      - $ref: '#/components/parameters/SessionId'
+    post:
+      tags: [Insights]
+      summary: Save a specific insight marker from the conversation
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateInsightRequest'
+      responses:
+        "201":
+          description: Insight stored
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Insight'
+        "404":
+          description: Session not found
+  /api/v1/observability/metrics:
+    post:
+      tags: [Observability]
+      summary: Push custom latency metrics from clients (fallback when tracing unavailable)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClientMetric'
+      responses:
+        "202":
+          description: Metric accepted
+  /ws/v1/sessions/{sessionId}/voice:
+    get:
+      tags: [Sessions]
+      summary: WebSocket endpoint for bidirectional audio + event frames
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      responses:
+        "101":
+          description: Switching protocols
+      x-transport:
+        provider: daily
+        frames:
+          - UserSpeakingFrame
+          - TurnDetectedFrame
+          - AssistantAudioFrame
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    SessionId:
+      name: sessionId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  schemas:
+    AuthProviderList:
+      type: object
+      properties:
+        providers:
+          type: array
+          items:
+            type: string
+            enum: [google, apple, facebook]
+    OAuthCallbackRequest:
+      type: object
+      required: [provider, code, redirectUri]
+      properties:
+        provider:
+          type: string
+          enum: [google, apple, facebook]
+        code:
+          type: string
+        redirectUri:
+          type: string
+          format: uri
+    AuthSession:
+      type: object
+      properties:
+        accessToken:
+          type: string
+        expiresIn:
+          type: integer
+          description: Token TTL in seconds
+        refreshToken:
+          type: string
+          nullable: true
+    PersonaList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Persona'
+    Persona:
+      type: object
+      properties:
+        personaId:
+          type: string
+          format: uuid
+        code:
+          type: string
+          enum: [THAY_TRI, CO_AN]
+        displayName:
+          type: string
+        description:
+          type: string
+        voiceId:
+          type: string
+        speechRate:
+          type: number
+        pitch:
+          type: number
+        style:
+          type: string
+    CreateSessionRequest:
+      type: object
+      required: [personaId]
+      properties:
+        personaId:
+          type: string
+          format: uuid
+        mode:
+          type: string
+          enum: [VOICE_ONLY, VOICE_VISUAL]
+        locale:
+          type: string
+          enum: [vi-VN]
+        metadata:
+          type: object
+          description: Client info (device, app version)
+    Session:
+      type: object
+      properties:
+        sessionId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [ACTIVE, COMPLETED, CANCELLED, TIMEOUT]
+        persona:
+          $ref: '#/components/schemas/Persona'
+        transport:
+          $ref: '#/components/schemas/TransportCredentials'
+        startedAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+        language:
+          type: string
+          enum: [vi, en]
+        activeTurnId:
+          type: string
+          format: uuid
+          nullable: true
+    TransportCredentials:
+      type: object
+      properties:
+        roomUrl:
+          type: string
+          format: uri
+        token:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+    UpdateSessionRequest:
+      type: object
+      properties:
+        personaId:
+          type: string
+          format: uuid
+        speechSpeed:
+          type: string
+          enum: [SLOW, NORMAL, FAST]
+        muteAssistantAudio:
+          type: boolean
+    TurnList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Turn'
+    Turn:
+      type: object
+      properties:
+        turnId:
+          type: string
+          format: uuid
+        sequence:
+          type: integer
+        speaker:
+          type: string
+          enum: [USER, ASSISTANT, SYSTEM]
+        transcript:
+          type: string
+        audioUrl:
+          type: string
+          format: uri
+          nullable: true
+        latencyMs:
+          type: integer
+        bargeInTriggered:
+          type: boolean
+        sttConfidence:
+          type: number
+          format: float
+        createdAt:
+          type: string
+          format: date-time
+    SessionSummary:
+      type: object
+      properties:
+        sessionId:
+          type: string
+          format: uuid
+        generatedAt:
+          type: string
+          format: date-time
+        retainedUntil:
+          type: string
+          format: date-time
+        primaryNumbers:
+          type: array
+          items:
+            $ref: '#/components/schemas/NumberInsight'
+        themes:
+          type: array
+          items:
+            type: string
+        emotionTrend:
+          type: array
+          items:
+            $ref: '#/components/schemas/EmotionPoint'
+        savedInsights:
+          type: array
+          items:
+            $ref: '#/components/schemas/Insight'
+    NumberInsight:
+      type: object
+      properties:
+        number:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+    EmotionPoint:
+      type: object
+      properties:
+        turnSequence:
+          type: integer
+        emotion:
+          type: string
+        confidence:
+          type: number
+    CreateInsightRequest:
+      type: object
+      required: [turnSequence, label]
+      properties:
+        turnSequence:
+          type: integer
+        label:
+          type: string
+        notes:
+          type: string
+    Insight:
+      type: object
+      properties:
+        insightId:
+          type: string
+          format: uuid
+        turnSequence:
+          type: integer
+        label:
+          type: string
+        notes:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    ClientMetric:
+      type: object
+      required: [name, value, tags]
+      properties:
+        name:
+          type: string
+          example: voice.round_trip_ms
+        value:
+          type: number
+        tags:
+          type: object
+          additionalProperties:
+            type: string
+        recordedAt:
+          type: string
+          format: date-time

@@ -67,20 +67,12 @@
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- Voice transport drops mid-stream and reconnects within [X] seconds — how is context recovered?
+- AssemblyAI turn detection sends overlapping `end_of_turn` events — what is the fallback?
+- Silero VAD produces false positives during background noise — how do we debounce?
+- ElevenLabs voice asset is unavailable — what is the degraded response?
 
 ## Requirements *(mandatory)*
-
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
 
 ### Functional Requirements
 
@@ -89,16 +81,26 @@
 - **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
 - **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
 - **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-006**: Voice pipeline MUST stream audio to AssemblyAI Universal Streaming with turn detection enabled and consume finalized transcripts safely.
+- **FR-007**: Clients MUST resample audio to 8 kHz or 16 kHz PCM before Silero VAD processing.
+- **FR-008**: System MUST deliver TTS responses via ElevenLabs v3 voices with locale-aware caching.
 
 *Example of marking unclear requirements:*
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
+- **FR-009**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
+- **FR-010**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
 
 ### Key Entities *(include if feature involves data)*
 
 - **[Entity 1]**: [What it represents, key attributes without implementation]
 - **[Entity 2]**: [What it represents, relationships to other entities]
+
+### Voice Pipeline & Real-Time Constraints *(mandatory when audio is in scope)*
+
+- **Latency Budget**: [End-to-end round-trip must remain under ___ ms p95]  
+- **Sample Rate Handling**: [Document how audio is captured, resampled, and streamed]  
+- **Barge-In Behavior**: [Explain interruption strategy and fallback when detection fails]  
+- **Caching Strategy**: [Detail ElevenLabs voice/phoneme caching approach and invalidation rules]
 
 ## Success Criteria *(mandatory)*
 

@@ -25,6 +25,14 @@ description: "Task list template for feature implementation"
 - **Mobile**: `api/src/`, `ios/src/` or `android/src/`
 - Paths shown below assume single project - adjust based on plan.md structure
 
+## Constitutional Gates (MUST complete before Phase 0 sign-off)
+
+- [ ] CG01 Verify Nx version ≥21.6.1 and update `nx.json`/project tags to enforce app→lib dependencies only.
+- [ ] CG02 Document AssemblyAI streaming config, Silero sample rate handling, and ElevenLabs voice selections for this feature.
+- [ ] CG03 Capture FastAPI contract diffs, OpenAPI regeneration plan, and versioned route impact.
+- [ ] CG04 Confirm React Native 0.79/Hermes readiness and shadcn/Tailwind token updates for affected surfaces.
+- [ ] CG05 Plan observability updates: structured logging metrics, GitGuardian scan scope, incident playbook updates.
+
 <!-- 
   ============================================================================
   IMPORTANT: The tasks below are SAMPLE TASKS for illustration purposes only.
@@ -48,9 +56,9 @@ description: "Task list template for feature implementation"
 
 **Purpose**: Project initialization and basic structure
 
-- [ ] T001 Create project structure per implementation plan
-- [ ] T002 Initialize [language] project with [framework] dependencies
-- [ ] T003 [P] Configure linting and formatting tools
+- [ ] T001 Ensure Nx workspace structure (`apps/`, `libs/`, `tools/`) matches implementation plan and constitution
+- [ ] T002 Pin Nx version ≥21.6.1 in package manager and document skip rationale for blocked releases
+- [ ] T003 [P] Configure linting/formatting (`nx lint`, `ruff`, `eslint`) and register constitutional tags
 
 ---
 
@@ -62,12 +70,12 @@ description: "Task list template for feature implementation"
 
 Examples of foundational tasks (adjust based on your project):
 
-- [ ] T004 Setup database schema and migrations framework
+- [ ] T004 Setup database schema and migrations framework (if persistence in scope)
 - [ ] T005 [P] Implement authentication/authorization framework
-- [ ] T006 [P] Setup API routing and middleware structure
-- [ ] T007 Create base models/entities that all stories depend on
-- [ ] T008 Configure error handling and logging infrastructure
-- [ ] T009 Setup environment configuration management
+- [ ] T006 [P] Setup FastAPI routing, dependency injection, and versioned WebSocket endpoints
+- [ ] T007 Create base voice pipeline services in `libs/voice-domain` (AssemblyAI, Silero, ElevenLabs adapters)
+- [ ] T008 Configure structured logging, tracing, and latency metrics for backend + clients
+- [ ] T009 Setup environment configuration management with secrets stored outside the repo
 
 **Checkpoint**: Foundation ready - user story implementation can now begin in parallel
 
@@ -83,17 +91,17 @@ Examples of foundational tasks (adjust based on your project):
 
 > **NOTE: Write these tests FIRST, ensure they FAIL before implementation**
 
-- [ ] T010 [P] [US1] Contract test for [endpoint] in tests/contract/test_[name].py
-- [ ] T011 [P] [US1] Integration test for [user journey] in tests/integration/test_[name].py
+- [ ] T010 [P] [US1] Contract test for streaming endpoint in tests/contract/test_[name].py
+- [ ] T011 [P] [US1] Integration test covering AssemblyAI turn detection + ElevenLabs playback in tests/integration/test_[name].py
 
 ### Implementation for User Story 1
 
-- [ ] T012 [P] [US1] Create [Entity1] model in src/models/[entity1].py
-- [ ] T013 [P] [US1] Create [Entity2] model in src/models/[entity2].py
-- [ ] T014 [US1] Implement [Service] in src/services/[service].py (depends on T012, T013)
-- [ ] T015 [US1] Implement [endpoint/feature] in src/[location]/[file].py
-- [ ] T016 [US1] Add validation and error handling
-- [ ] T017 [US1] Add logging for user story 1 operations
+- [ ] T012 [P] [US1] Create streaming transcript schema in libs/voice-domain/transcripts.ts
+- [ ] T013 [P] [US1] Implement Silero VAD wrapper in libs/voice-domain/vad.py
+- [ ] T014 [US1] Wire Pipecat pipeline orchestrator in apps/voice-api/src/pipeline.py (depends on T012, T013)
+- [ ] T015 [US1] Surface voice control UI in apps/mobile/src/features/[feature].tsx
+- [ ] T016 [US1] Add latency and error metrics instrumentation
+- [ ] T017 [US1] Update GitGuardian allowlist/config if new secrets introduced
 
 **Checkpoint**: At this point, User Story 1 should be fully functional and testable independently
 
@@ -107,15 +115,15 @@ Examples of foundational tasks (adjust based on your project):
 
 ### Tests for User Story 2 (OPTIONAL - only if tests requested) ⚠️
 
-- [ ] T018 [P] [US2] Contract test for [endpoint] in tests/contract/test_[name].py
-- [ ] T019 [P] [US2] Integration test for [user journey] in tests/integration/test_[name].py
+- [ ] T018 [P] [US2] Contract test for REST configuration endpoint in tests/contract/test_[name].py
+- [ ] T019 [P] [US2] Integration test for cross-device handoff in tests/integration/test_[name].py
 
 ### Implementation for User Story 2
 
-- [ ] T020 [P] [US2] Create [Entity] model in src/models/[entity].py
-- [ ] T021 [US2] Implement [Service] in src/services/[service].py
-- [ ] T022 [US2] Implement [endpoint/feature] in src/[location]/[file].py
-- [ ] T023 [US2] Integrate with User Story 1 components (if needed)
+- [ ] T020 [P] [US2] Create shared TypeScript SDK types in libs/ui-foundation/sdk.ts
+- [ ] T021 [US2] Implement configuration service in apps/voice-api/src/services/[service].py
+- [ ] T022 [US2] Implement feature toggle syncing in apps/mobile/src/state/[feature].ts
+- [ ] T023 [US2] Integrate UI with shared voice pipeline adapters (depends on T012, T013)
 
 **Checkpoint**: At this point, User Stories 1 AND 2 should both work independently
 
@@ -129,14 +137,14 @@ Examples of foundational tasks (adjust based on your project):
 
 ### Tests for User Story 3 (OPTIONAL - only if tests requested) ⚠️
 
-- [ ] T024 [P] [US3] Contract test for [endpoint] in tests/contract/test_[name].py
-- [ ] T025 [P] [US3] Integration test for [user journey] in tests/integration/test_[name].py
+- [ ] T024 [P] [US3] Contract test for analytics events in tests/contract/test_[name].py
+- [ ] T025 [P] [US3] Integration test for observability dashboards in tests/integration/test_[name].py
 
 ### Implementation for User Story 3
 
-- [ ] T026 [P] [US3] Create [Entity] model in src/models/[entity].py
-- [ ] T027 [US3] Implement [Service] in src/services/[service].py
-- [ ] T028 [US3] Implement [endpoint/feature] in src/[location]/[file].py
+- [ ] T026 [P] [US3] Create observability schema in libs/data-access/metrics.ts
+- [ ] T027 [US3] Implement logging enrichers in apps/voice-api/src/observability.py
+- [ ] T028 [US3] Implement analytics UI in apps/web/src/pages/[feature].tsx
 
 **Checkpoint**: All user stories should now be independently functional
 
@@ -150,12 +158,12 @@ Examples of foundational tasks (adjust based on your project):
 
 **Purpose**: Improvements that affect multiple user stories
 
-- [ ] TXXX [P] Documentation updates in docs/
+- [ ] TXXX [P] Documentation updates in docs/ (constitution compliance notes, MCP usage)
 - [ ] TXXX Code cleanup and refactoring
-- [ ] TXXX Performance optimization across all stories
+- [ ] TXXX Performance optimization across all stories (validate ≤500 ms voice latency)
 - [ ] TXXX [P] Additional unit tests (if requested) in tests/unit/
-- [ ] TXXX Security hardening
-- [ ] TXXX Run quickstart.md validation
+- [ ] TXXX Security hardening (GitGuardian scans, dependency audit)
+- [ ] TXXX Run quickstart.md validation and regenerate OpenAPI + SDK
 
 ---
 
