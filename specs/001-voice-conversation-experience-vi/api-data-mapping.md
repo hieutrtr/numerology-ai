@@ -1,6 +1,6 @@
 # API ↔ Data Model Mapping – Voice Conversation Experience
 
-This note documents how each REST/WebSocket contract defined in `contracts/openapi.yaml` interacts with the persistent entities in `apps/voice-api/app/models/__init__.py` and the supporting caches (Redis). Use it as the source of truth when implementing routes, repositories, and tests.
+This note documents how each REST/WebSocket contract defined in `contracts/openapi.yaml` interacts with the persistent entities in `apps/voice_api/app/models/__init__.py` and the supporting caches (Redis). Use it as the source of truth when implementing routes, repositories, and tests.
 
 ## Auth
 

@@ -61,7 +61,7 @@ specs/[###-feature]/
 
 ```text
 apps/
-├── voice-api/           # FastAPI service (HTTP/WebSocket)
+├── voice_api/           # FastAPI service (HTTP/WebSocket)
 ├── mobile/              # React Native iOS/Android bundle
 └── web/                 # React Native web bundle
 
@@ -80,7 +80,7 @@ tests/
 └── e2e/
 ```
 
-**Structure Decision**: Adopt constitution-aligned structure; apps house deployables (`voice-api`, `mobile`, `web`), domain logic lives in scoped `libs/` packages (voice pipeline, numerology, UI), shared tooling in `tools/scripts`. No additional top-level projects required at this stage.
+**Structure Decision**: Adopt constitution-aligned structure; apps house deployables (`voice_api`, `mobile`, `web`), domain logic lives in scoped `libs/` packages (voice pipeline, numerology, UI), shared tooling in `tools/scripts`. No additional top-level projects required at this stage.
 
 ## Complexity Tracking
 
@@ -105,7 +105,7 @@ No constitutional violations projected; existing Nx app/lib layout and toolchain
 ## Phase 1 – Architecture & Design
 
 **Backend (FastAPI + Pipecat)**
-- Scaffold `apps/voice-api` with routers for Google OAuth, session lifecycle (issue sessionId + Daily credentials), persona management, insights, and the Pipecat runner WebSocket upgrade.
+- Scaffold `apps/voice_api` with routers for Google OAuth, session lifecycle (issue sessionId + Daily credentials), persona management, insights, and the Pipecat runner WebSocket upgrade.
 - Implement Pipecat bot factory:
   - Create `create_transport` wrapper for Daily credentials via `configure()`.
   - Wire Silero VAD (16 kHz, 512-frame) → AssemblyAI streaming STT (latency mode) → numerology intent service → ElevenLabs Flash v2.5 streaming TTS; ensure the runner exposes Daily transport events (UserSpeakingFrame) for barge-in.

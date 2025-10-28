@@ -41,11 +41,11 @@ sequenceDiagram
 
 | Component | File(s) | Responsibilities |
 |-----------|---------|-------------------|
-| Session Router | `apps/voice-api/app/api/routes/sessions.py` | Validate persona, create `ConversationSession`, call Daily REST (room/token), seed Redis context, respond with session payload. |
-| Daily Service | `apps/voice-api/app/services/daily.py` | Call Daily `/rooms` & `/access-tokens`, enforce TTL caches, handle error retries. |
-| Session Repository | `apps/voice-api/app/services/session_repository.py` (to create) | Encapsulate SQLModel writes for sessions & turns; ensures `created_by_version` set from Git SHA. |
-| Turn Persistence | `apps/voice-api/app/pipecat/pipeline.py` | Assembles event listeners so Pipecat writes USER/ASSISTANT turns using Session Repository within async tasks. |
-| Redis Context | `apps/voice-api/app/services/session_context.py` | Manage `session:{id}:context` (persona, emotion, last_turn). |
+| Session Router | `apps/voice_api/app/api/routes/sessions.py` | Validate persona, create `ConversationSession`, call Daily REST (room/token), seed Redis context, respond with session payload. |
+| Daily Service | `apps/voice_api/app/services/daily.py` | Call Daily `/rooms` & `/access-tokens`, enforce TTL caches, handle error retries. |
+| Session Repository | `apps/voice_api/app/services/session_repository.py` | Encapsulate SQLModel writes for sessions & turns; ensures `created_by_version` set from Git SHA. |
+| Turn Persistence | `apps/voice_api/app/pipecat/pipeline.py` | Assembles event listeners so Pipecat writes USER/ASSISTANT turns using Session Repository within async tasks. |
+| Redis Context | `apps/voice_api/app/services/session_context.py` | Manage `session:{id}:context` (persona, emotion, last_turn). |
 
 ### 2.1 Request Flow
 
@@ -71,7 +71,7 @@ sequenceDiagram
 ```mermaid
 flowchart LR
     subgraph Ingress
-        A[DailyTransport (audio_in=true)] -->|PCM 48kHz| B[Resample 16kHz]
+        A[DailyTransport audio_in=true] -->|PCM 48kHz| B[Resample 16kHz]
     end
     B --> C[Silero VAD Analyzer]
     C -->|Speech detected| D[AssemblyAI Universal Streaming]
@@ -130,7 +130,7 @@ flowchart LR
 
 ## 6. Testing Strategy (Phase 3)
 
-- **Integration Test** (`apps/voice-api/tests/integration/test_session_start.py`):
+- **Integration Test** (`tests/apps/voice_api/integration/test_session_start.py`):
   - Mock Daily + AssemblyAI endpoints.
   - Verify `ConversationSession` and first USER turn persisted.
   - Assert response latency metrics recorded.

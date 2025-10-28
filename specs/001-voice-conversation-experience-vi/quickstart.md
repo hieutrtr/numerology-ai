@@ -18,7 +18,7 @@ pnpm install
 uv sync  # or: poetry install
 
 # Copy sample envs
-cp apps/voice-api/.env.example apps/voice-api/.env
+cp apps/voice_api/.env.example apps/voice_api/.env
 cp apps/mobile/.env.example apps/mobile/.env
 ```
 

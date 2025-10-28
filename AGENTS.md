@@ -10,7 +10,7 @@ Auto-generated from all feature plans. Last updated: 2025-10-28
 
 ```text
 apps/
-├── voice-api/        # FastAPI + Pipecat runner
+├── voice_api/        # FastAPI + Pipecat runner
 ├── mobile/           # React Native (iOS/Android)
 └── web/              # React Native Web
 
@@ -25,7 +25,7 @@ tools/
 
 ## Commands
 
-- `pnpm nx run voice-api:serve` – start FastAPI service with Pipecat
+- `pnpm nx run voice_api:serve` – start FastAPI service with Pipecat
 - `pnpm nx run mobile:start` – launch Metro for React Native
 - `pnpm nx run web:serve` – start React Native Web bundle
 - `pnpm nx affected -t lint,test,build` – constitutional CI gate

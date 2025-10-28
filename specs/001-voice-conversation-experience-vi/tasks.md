@@ -33,7 +33,7 @@ description: "Task list for Voice Conversation Experience (Vietnamese-First)"
 
 - [X] T001 Pin Nx version ≥21.6.1 and update workspace tags in `package.json`
 - [X] T002 Author Docker services for PostgreSQL/Redis in `docker-compose.dev.yml`
-- [X] T003 Create Google/Daily/AssemblyAI/ElevenLabs placeholders in `apps/voice-api/.env.example`
+- [X] T003 Create Google/Daily/AssemblyAI/ElevenLabs placeholders in `apps/voice_api/.env.example`
 - [X] T004 Create Pipecat/Daily env sample for React Native in `apps/mobile/.env.example`
 
 ---
@@ -44,12 +44,12 @@ description: "Task list for Voice Conversation Experience (Vietnamese-First)"
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [X] T005 Generate initial SQLModel migration for core tables in `apps/voice-api/migrations/0001_core_tables.py`
-- [X] T006 Define ORM models for users, sessions, personas in `apps/voice-api/app/models/__init__.py`
-- [X] T007 Configure database session + PgBouncer support in `apps/voice-api/app/deps/database.py`
-- [X] T008 Configure Redis connection helpers in `apps/voice-api/app/deps/redis.py`
-- [X] T009 Implement Google OAuth client wrapper in `apps/voice-api/app/services/google_oauth.py`
-- [X] T010 Create FastAPI router scaffolding in `apps/voice-api/app/api/__init__.py`
+- [X] T005 Generate initial SQLModel migration for core tables in `apps/voice_api/migrations/0001_core_tables.py`
+- [X] T006 Define ORM models for users, sessions, personas in `apps/voice_api/app/models/__init__.py`
+- [X] T007 Configure database session + PgBouncer support in `apps/voice_api/app/deps/database.py`
+- [X] T008 Configure Redis connection helpers in `apps/voice_api/app/deps/redis.py`
+- [X] T009 Implement Google OAuth client wrapper in `apps/voice_api/app/services/google_oauth.py`
+- [X] T010 Create FastAPI router scaffolding in `apps/voice_api/app/api/__init__.py`
 - [X] T011 Install Pipecat + Daily dependencies in `apps/mobile/package.json`
 
 **Checkpoint**: Foundation ready - user story implementation can now begin in parallel
@@ -64,16 +64,16 @@ description: "Task list for Voice Conversation Experience (Vietnamese-First)"
 
 ### Implementation
 
-- [ ] T012 [US1] Expose session creation REST endpoint in `apps/voice-api/app/api/routes/sessions.py`
-- [ ] T013 [P] [US1] Implement Daily room provisioning service in `apps/voice-api/app/services/daily.py`
-- [ ] T014 [US1] Build Pipecat bot factory with Silero/AssemblyAI/ElevenLabs pipeline in `apps/voice-api/app/pipecat/bot.py`
-- [ ] T015 [US1] Mount Pipecat runner + WebSocket route in `apps/voice-api/app/main.py`
-- [ ] T016 [P] [US1] Add integration test covering session start and Pipecat handshake in `apps/voice-api/tests/integration/test_session_start.py`
-- [ ] T017 [US1] Configure Pipecat client provider in `apps/mobile/src/providers/PipecatProvider.tsx`
-- [ ] T018 [P] [US1] Implement `useVoiceSession` hook to call `/api/v1/sessions` in `apps/mobile/src/hooks/useVoiceSession.ts`
-- [ ] T019 [US1] Create conversation screen with mic controls in `apps/mobile/src/screens/ConversationScreen.tsx`
-- [ ] T020 [P] [US1] Implement Daily connection helper using `startBotAndConnect` in `apps/mobile/src/lib/pipecat/connect.ts`
-- [ ] T021 [US1] Generate REST client typings from OpenAPI in `libs/ui-foundation/api/client.ts`
+- [X] T012 [US1] Expose session creation REST endpoint in `apps/voice_api/app/api/routes/sessions.py`
+- [X] T013 [P] [US1] Implement Daily room provisioning service in `apps/voice_api/app/services/daily.py`
+- [X] T014 [US1] Build Pipecat bot factory with Silero/AssemblyAI/ElevenLabs pipeline in `apps/voice_api/app/pipecat/bot.py`
+- [X] T015 [US1] Mount Pipecat runner + WebSocket route in `apps/voice_api/app/main.py`
+- [X] T016 [P] [US1] Add integration test covering session start and Pipecat handshake in `tests/apps/voice_api/integration/test_session_start.py`
+- [X] T017 [US1] Configure Pipecat client provider in `apps/mobile/src/providers/PipecatProvider.tsx`
+- [X] T018 [P] [US1] Implement `useVoiceSession` hook to call `/api/v1/sessions` in `apps/mobile/src/hooks/useVoiceSession.ts`
+- [X] T019 [US1] Create conversation screen with mic controls in `apps/mobile/src/screens/ConversationScreen.tsx`
+- [X] T020 [P] [US1] Implement Daily connection helper using `startBotAndConnect` in `apps/mobile/src/lib/pipecat/connect.ts`
+- [X] T021 [US1] Generate REST client typings from OpenAPI in `libs/ui-foundation/api/client.ts`
 
 **Checkpoint**: At this point, Voice Dialogue Initiation should be fully functional and testable independently
 
@@ -87,12 +87,12 @@ description: "Task list for Voice Conversation Experience (Vietnamese-First)"
 
 ### Implementation
 
-- [ ] T022 [US2] Implement persona repository and caching in `apps/voice-api/app/services/persona.py`
-- [ ] T023 [P] [US2] Expose persona list GET endpoint in `apps/voice-api/app/api/routes/personas.py`
-- [ ] T024 [US2] Extend session PATCH endpoint for persona switching in `apps/voice-api/app/api/routes/sessions.py`
+- [ ] T022 [US2] Implement persona repository and caching in `apps/voice_api/app/services/persona.py`
+- [ ] T023 [P] [US2] Expose persona list GET endpoint in `apps/voice_api/app/api/routes/personas.py`
+- [ ] T024 [US2] Extend session PATCH endpoint for persona switching in `apps/voice_api/app/api/routes/sessions.py`
 - [ ] T025 [P] [US2] Build persona selector UI in `apps/mobile/src/components/PersonaSelector.tsx`
-- [ ] T026 [US2] Persist user persona preference in `apps/voice-api/app/services/preferences.py`
-- [ ] T027 [P] [US2] Add persona switch integration test in `apps/voice-api/tests/integration/test_persona_switch.py`
+- [ ] T026 [US2] Persist user persona preference in `apps/voice_api/app/services/preferences.py`
+- [ ] T027 [P] [US2] Add persona switch integration test in `tests/apps/voice_api/integration/test_persona_switch.py`
 
 **Checkpoint**: Persona Selection works independently once Voice Dialogue Initiation is complete
 
@@ -106,12 +106,12 @@ description: "Task list for Voice Conversation Experience (Vietnamese-First)"
 
 ### Implementation
 
-- [ ] T028 [US3] Create session context service bridging Postgres/Redis in `apps/voice-api/app/services/session_context.py`
-- [ ] T029 [P] [US3] Persist conversation turns inside Pipecat pipeline in `apps/voice-api/app/pipecat/pipeline.py`
-- [ ] T030 [US3] Implement summary generation + retention logic in `apps/voice-api/app/services/summaries.py`
-- [ ] T031 [P] [US3] Add session summary REST endpoint in `apps/voice-api/app/api/routes/summaries.py`
+- [ ] T028 [US3] Create session context service bridging Postgres/Redis in `apps/voice_api/app/services/session_context.py`
+- [ ] T029 [P] [US3] Persist conversation turns inside Pipecat pipeline in `apps/voice_api/app/pipecat/pipeline.py`
+- [ ] T030 [US3] Implement summary generation + retention logic in `apps/voice_api/app/services/summaries.py`
+- [ ] T031 [P] [US3] Add session summary REST endpoint in `apps/voice_api/app/api/routes/summaries.py`
 - [ ] T032 [US3] Render summary cards UI in `apps/mobile/src/components/SessionSummaryCard.tsx`
-- [ ] T033 [P] [US3] Add migration for retention job scheduling in `apps/voice-api/migrations/0002_summary_retention.py`
+- [ ] T033 [P] [US3] Add migration for retention job scheduling in `apps/voice_api/migrations/0002_summary_retention.py`
 
 **Checkpoint**: Session Memory Continuity delivers added value without breaking prior stories
 
