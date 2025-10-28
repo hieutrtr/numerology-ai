@@ -1,4 +1,5 @@
 """AssemblyAI streaming helpers for Pipecat pipeline."""
+
 from __future__ import annotations
 
 import asyncio
@@ -7,7 +8,7 @@ from dataclasses import dataclass
 from typing import AsyncIterator, Optional
 
 import assemblyai as aai
-from assemblyai.streaming import (
+from assemblyai.streaming.v3 import (
     StreamingClient,
     StreamingClientOptions,
     StreamingError,
@@ -20,6 +21,7 @@ logger = logging.getLogger(__name__)
 
 
 aai.settings.http_timeout = 30.0
+
 
 def configure_api_key(api_key: str) -> None:
     """Set the global AssemblyAI API key if provided."""
@@ -62,7 +64,10 @@ class AssemblyAIStream:
         self._client.on(StreamingEvents.Error, self._on_error)  # type: ignore[arg-type]
         self._client.on(StreamingEvents.Termination, self._on_termination)  # type: ignore[arg-type]
 
-        params = StreamingParameters(sample_rate=self._config.sample_rate, formatted_finals=self._config.formatted_finals)
+        params = StreamingParameters(
+            sample_rate=self._config.sample_rate,
+            formatted_finals=self._config.formatted_finals,
+        )
         await asyncio.to_thread(self._client.connect, params)
         await self._connected.wait()
 
@@ -76,7 +81,9 @@ class AssemblyAIStream:
         transcript_text = event.transcript.text
         if transcript_text:
             if self._loop:
-                asyncio.run_coroutine_threadsafe(self._transcript_queue.put(transcript_text), self._loop)
+                asyncio.run_coroutine_threadsafe(
+                    self._transcript_queue.put(transcript_text), self._loop
+                )
 
     def _on_error(self, error: StreamingError) -> None:  # pragma: no cover - callback
         logger.error("AssemblyAI streaming error: %s", error)
