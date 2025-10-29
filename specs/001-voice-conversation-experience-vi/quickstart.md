@@ -15,7 +15,7 @@
 pnpm install
 
 # Install Python dependencies
-nx run voice_api:install  # runs poetry install
+pnpm nx run voice_api:install  # runs poetry install
 
 # Copy sample envs
 cp apps/voice_api/.env.example apps/voice_api/.env
@@ -46,16 +46,16 @@ docker compose -f docker-compose.dev.yml up -d postgres redis
 ## 3. Start Services
 ```bash
 # FastAPI (backend + Pipecat runner)
-nx run voice_api:serve
+pnpm nx run voice_api:serve
 
 # Mobile (React Native)
-nx run mobile:start    # Metro on port 8081
+pnpm nx run mobile:start    # Metro on port 8081
 
 # Web (React Native Web)
-nx run web:serve
+pnpm nx run web:serve
 ```
 
-Pipecat runner auto-starts with `nx run voice_api:serve`. Verify Daily transport handshake:
+Pipecat runner auto-starts with `pnpm nx run voice_api:serve`. Verify Daily transport handshake:
 ```bash
 curl -H "Authorization: Bearer <token>" \
   https://api.numerologist.local/api/v1/sessions/<sessionId>
@@ -70,8 +70,8 @@ curl -H "Authorization: Bearer <token>" \
 
 ## 5. Linting & Tests
 ```bash
-nx affected -t lint,test,build
-nx run voice_api:test
+pnpm nx affected -t lint,test,build
+pnpm nx run voice_api:test
 detox test --configuration ios.sim.release
 ```
 

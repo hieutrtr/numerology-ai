@@ -5,7 +5,7 @@ description = "FastAPI + Pipecat voice service for the Numerologist platform."
 authors = ["Numerologist Engineering <engineering@numerologist.ai>"]
 license = "Proprietary"
 packages = [
-  { include = "apps", from = "../.." }
+  { include = "apps.voice_api" }
 ]
 
 [tool.poetry.dependencies]

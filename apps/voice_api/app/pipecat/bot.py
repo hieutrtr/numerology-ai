@@ -5,7 +5,7 @@ import asyncio
 import logging
 import os
 from contextlib import suppress
-from typing import Any, Optional
+from typing import TYPE_CHECKING, Any, Optional
 
 from ..services.assemblyai_stream import AssemblyAIConfig, AssemblyAIStream
 
@@ -30,10 +30,16 @@ try:  # pragma: no cover - optional dependency guard
     from pipecat.transports.daily.transport import DailyParams, DailyTransport
     from pipecat.audio.vad.silero import SileroVADAnalyzer
 except ImportError:  # pragma: no cover - library not installed during early scaffolding
-    PipelineRunner = DailyTransport = DailyParams = SileroVADAnalyzer = None  # type: ignore
-    create_stream_resampler = Pipeline = PipelineTask = PipelineParams = FrameProcessor = None  # type: ignore
-    AudioRawFrame = CancelFrame = EndFrame = ErrorFrame = Frame = StartFrame = TranscriptionFrame = None  # type: ignore
-    FrameDirection = Language = None  # type: ignore
+    PipelineRunner = DailyTransport = DailyParams = SileroVADAnalyzer = None  # type: ignore[assignment]
+    create_stream_resampler = Pipeline = PipelineTask = PipelineParams = FrameProcessor = None  # type: ignore[assignment]
+    AudioRawFrame = CancelFrame = EndFrame = ErrorFrame = Frame = StartFrame = TranscriptionFrame = None  # type: ignore[assignment]
+    FrameDirection = Language = None  # type: ignore[assignment]
+
+
+if TYPE_CHECKING:  # pragma: no cover - typing helpers
+    from pipecat.pipeline.runner import PipelineRunner as PipelineRunnerType
+else:
+    PipelineRunnerType = Any
 
 
 class AssemblyAIStreamProcessor(FrameProcessor):  # pragma: no cover - integration glue
@@ -218,7 +224,7 @@ class AssemblyAIPipelineFactory:
         self._assembly_config = assembly_config
         self._language = base_language or getattr(Language, "UNKNOWN", None)
         self._vad = SileroVADAnalyzer(sample_rate=16000, frame_length=512) if SileroVADAnalyzer else None
-        self._runner: Optional[PipelineRunner] = PipelineRunner()
+        self._runner: Optional[PipelineRunnerType] = PipelineRunner() if PipelineRunner else None
         self._active_tasks: set[PipelineTask] = set()
         self._shutdown_lock = asyncio.Lock()
 

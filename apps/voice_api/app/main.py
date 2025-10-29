@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+from typing import Any, Optional
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -22,7 +23,18 @@ app.add_middleware(
 
 app.include_router(api_router)
 
-_pipecat_runner = create_pipecat_runner(app)
+def _bind_pipecat_runner(application: FastAPI) -> Optional[Any]:
+    """Attach the Pipecat pipeline factory to application state for downstream access."""
+    runner = create_pipecat_runner(application)
+    setattr(application.state, "pipecat_runner", runner)
+    if runner:
+        logger.info("Pipecat pipeline factory attached to application state")
+    else:
+        logger.warning("Pipecat pipeline factory unavailable; voice pipeline disabled")
+    return runner
+
+
+_pipecat_runner = _bind_pipecat_runner(app)
 
 
 @app.get("/healthz", tags=["system"])
@@ -32,6 +44,7 @@ async def healthcheck() -> dict[str, str]:
 
 @app.on_event("shutdown")
 async def shutdown() -> None:  # pragma: no cover - runner cleanup
-    if _pipecat_runner and hasattr(_pipecat_runner, "shutdown"):
-        await _pipecat_runner.shutdown()
+    runner = getattr(app.state, "pipecat_runner", _pipecat_runner)
+    if runner and hasattr(runner, "shutdown"):
+        await runner.shutdown()
         logger.info("Pipecat runner shut down")

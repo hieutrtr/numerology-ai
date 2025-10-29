@@ -24,6 +24,13 @@
         "cwd": "apps/voice_api",
         "command": "poetry run pytest"
       }
+    },
+    "migrate": {
+      "executor": "@nx/workspace:run-commands",
+      "options": {
+        "cwd": "apps/voice_api",
+        "command": "poetry run alembic upgrade head"
+      }
     }
   },
   "tags": ["scope:voice", "type:backend"]

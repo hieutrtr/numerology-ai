@@ -2,6 +2,7 @@
   "name": "numerologist-v1",
   "version": "1.0.0",
   "private": true,
+  "packageManager": "pnpm@9.12.0",
   "description": "Nx monorepo powering the Numerologist voice platform.",
   "scripts": {
     "nx": "nx",
