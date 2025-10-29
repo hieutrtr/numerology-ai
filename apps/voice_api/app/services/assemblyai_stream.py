@@ -9,8 +9,8 @@ from typing import AsyncIterator, Optional
 
 import assemblyai as aai
 from assemblyai.streaming.v3 import (
-    StreamingClient,
     StreamingClientOptions,
+    StreamingClient,
     StreamingError,
     StreamingEvents,
     StreamingParameters,

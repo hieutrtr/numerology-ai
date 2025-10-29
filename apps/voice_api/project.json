@@ -1,0 +1,30 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "name": "voice_api",
+  "projectType": "application",
+  "sourceRoot": "apps/voice_api/app",
+  "targets": {
+    "install": {
+      "executor": "@nx/workspace:run-commands",
+      "options": {
+        "cwd": "apps/voice_api",
+        "command": "poetry install"
+      }
+    },
+    "serve": {
+      "executor": "@nx/workspace:run-commands",
+      "options": {
+        "cwd": "apps/voice_api",
+        "command": "poetry run uvicorn apps.voice_api.app.main:app --host 0.0.0.0 --port 8000 --reload"
+      }
+    },
+    "test": {
+      "executor": "@nx/workspace:run-commands",
+      "options": {
+        "cwd": "apps/voice_api",
+        "command": "poetry run pytest"
+      }
+    }
+  },
+  "tags": ["scope:voice", "type:backend"]
+}
