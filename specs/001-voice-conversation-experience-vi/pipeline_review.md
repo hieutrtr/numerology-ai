@@ -2,6 +2,17 @@
 
 Comprehensive review of the Pipecat + AssemblyAI pipeline as implemented in `apps/voice_api/app/pipecat/bot.py` and `apps/voice_api/app/services/assemblyai_stream.py`. Findings map back to the USS1 integration spec (`assemblyai-daily-integration.md`) and highlight backend/frontend integration gaps.
 
+## Development Task Roadmap (Recommended Order)
+
+1. **Runner wiring**: PR-T01 → PR-T03 (expose the factory, add orchestration service, trigger pipeline startup per session).
+2. **Core pipeline chain**: PR-T04 → PR-T07 (complete processor stack, persistence, client readiness checks, integration coverage).
+3. **AssemblyAI stream hardening**: PR-T08 → PR-T10 (timestamp helper, final/partial handling, graceful shutdown & retries).
+4. **VAD & transport tuning**: PR-T11 → PR-T12 (fix Silero instantiation, handle silence & interrupts correctly).
+5. **Dependency/tooling hygiene**: PR-T13 → PR-T18 (type guards, Poetry packaging scope, AssemblyAI SDK alignment, Nx/CI commands).
+6. **Session API hygiene**: PR-T19 → PR-T21 (document VOICE_ONLY, verify Redis TTL behaviour, close Daily `httpx` clients).
+
+Work through the clusters sequentially to unblock a functioning US1 voice loop before layering later stories.
+
 ## 1. `_pipecat_runner` Lifecycle
 
 - `apps/voice_api/app/main.py:25` instantiates `_pipecat_runner = create_pipecat_runner(app)` at import time, but the returned `AssemblyAIPipelineFactory` is never stored on the FastAPI app state nor consumed by any route or background task.
@@ -61,7 +72,7 @@ These tasks should be scheduled ahead of User Story 2 work; otherwise persona sw
 - Even after fixing instantiation, the analyzer needs proper `VADParams` (attack/decay thresholds) and hooks to flush/terminate AssemblyAI streams on silence to match the spec’s turn-detection expectations.
 
 **Tasks**
-- **[PR-T11]** Correct Silero VAD creation (remove `frame_length`, optionally set `params=VADParams(...)` to reflect 512-sample windows) and ensure Daily transport sets the sample rate to 16 kHz.
+- **[PR-T11]** Correct Silero VAD creation (remove `frame_length`, optionally set `params=VADParams(...)` to reflect 512-sample windows), instantiate a fresh analyzer per pipeline, and ensure Daily transport sets the sample rate to 16 kHz.
 - **[PR-T12]** Wire VAD callbacks to send `AssemblyAIStream.send_audio(None)` (or pipeline interrupts) when silence is detected, keeping transcript turns aligned with user speech.
 
 ### 6.2 PipelineRunner Typing Hygiene
@@ -87,3 +98,14 @@ Poetry adoption exposed additional integration issues:
 - **[PR-T16]** Add Alembic configuration (ini + env) and map an Nx `migrate` target that wraps `poetry run alembic upgrade head`; update docs accordingly.
 - **[PR-T17]** Update CI/dev tooling references (scripts, docs, tests) to call `nx run voice_api:test` and other Poetry-backed commands.
 - **[PR-T18]** Document Corepack/pnpm usage or add a repo-level `packageManager` configuration compatible with `pnpm nx ...` invocations.
+
+## 8. Session API Alignment (2025-10-29 Update)
+
+- `/api/v1/sessions` accepts `mode` (`VOICE_ONLY`/`VOICE_VISUAL`) but the backend ignores it; there’s no column, context field, or downstream logic tied to this flag.
+- `SessionContextService` sets Redis TTL to 3600 seconds via `set(..., ex=SESSION_CONTEXT_TTL)`, and `update_emotion` refreshes the TTL by writing the key again. No additional health checks consume or extend the context beyond emotion updates.
+- `provision_daily_session()` instantiates `DailyService()` without closing the underlying `httpx.AsyncClient` when the helper owns it, potentially leaking sockets in long-lived workers.
+
+**Tasks**
+- **[PR-T19]** Document that the backend currently supports only `VOICE_ONLY`; add a follow-up plan for `VOICE_VISUAL` before enabling the flag in clients or contracts.
+- **[PR-T20]** Audit Redis session context usage—confirm which components refresh the TTL and whether more frequent writes (e.g., on turn persistence) are required; document behaviour.
+- **[PR-T21]** Ensure `DailyService` closes its `httpx.AsyncClient` when used via `provision_daily_session()` (context manager or explicit `await close()`).
